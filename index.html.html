@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA DE MONITORAMENTO - FÉRIAS</title>
+    <style>
+        /* Estilos Gerais */
+        body {
+            background-color: #000000;
+            color: #ff0000;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            /* Efeito de linhas de monitor antigo */
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+        }
+
+        /* Moldura do Painel */
+        .painel-principal {
+            border: 2px solid #ff0000;
+            padding: 40px;
+            background: rgba(10, 0, 0, 0.9);
+            box-shadow: 0 0 20px #ff0000;
+            text-align: center;
+            position: relative;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        /* Cantos Estilizados */
+        .canto {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ff0000;
+        }
+        .topo-esq { top: -5px; left: -5px; border-right: none; border-bottom: none; }
+        .topo-dir { top: -5px; right: -5px; border-left: none; border-bottom: none; }
+        .base-esq { bottom: -5px; left: -5px; border-right: none; border-top: none; }
+        .base-dir { bottom: -5px; right: -5px; border-left: none; border-top: none; }
+
+        h1 {
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        /* Ícones dos Meninos */
+        .usuarios-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .user {
+            border: 1px solid #ff0000;
+            padding: 10px;
+            width: 120px;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .avatar {
+            font-size: 40px;
+            margin-bottom: 5px;
+        }
+
+        /* Contador */
+        .contador-box {
+            font-size: 3rem;
+            font-weight: bold;
+            border: 1px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            background: rgba(255, 0, 0, 0.05);
+            display: inline-block;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .labels {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .mensagem-info {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin-top: 20px;
+        }
+
+        .terminal-status {
+            text-align: left;
+            font-size: 0.7rem;
+            color: #00ff00;
+            margin-top: 30px;
+            border-top: 1px solid #ff0000;
+            padding-top: 10px;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="painel-principal">
+        <div class="canto topo-esq"></div>
+        <div class="canto topo-dir"></div>
+        <div class="canto base-esq"></div>
+        <div class="canto base-dir"></div>
+
+        <h1>[ PROTOCOLO DE RETORNO ]</h1>
+
+        <div class="usuarios-container">
+            <div class="user">
+                <div class="avatar">🎭</div>
+                <div>EDUARDO</div>
+            </div>
+            <div class="user">
+                <div class="avatar">🎭</div>
+                <div>NICOLAS</div>
+            </div>
+        </div>
+
+        <div class="contador-box" id="relogio">
+            00:00:00:00
+        </div>
+        
+        <div class="labels">
+            <span>Dias</span>
+            <span>Horas</span>
+            <span>Minutos</span>
+            <span>Segundos</span>
+        </div>
+
+        <p class="mensagem-info">Faltam para Eduardo e Nicolas voltarem das férias.</p>
+
+        <div class="terminal-status">
+            >> LOCALIZANDO ALVOS... OK<br>
+            >> CALCULANDO TEMPO RESTANTE... OK<br>
+            >> STATUS: <span class="blink">AGUARDANDO 04 DE MARÇO...</span>
+        </div>
+    </div>
+
+    <script>
+        // DATA DE RETORNO: 4 DE MARÇO DE 2026
+        const dataRetorno = new Date("March 4, 2026 08:00:00").getTime();
+
+        function atualizarContador() {
+            const agora = new Date().getTime();
+            const diferenca = dataRetorno - agora;
+
+            if (diferenca < 0) {
+                document.getElementById("relogio").innerHTML = "ON-LINE";
+                return;
+            }
+
+            const dias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+            const horas = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((diferenca % (1000 * 60)) / 1000);
+
+            // Formatação 00:00:00:00
+            const formatar = (num) => num.toString().padStart(2, '0');
+
+            document.getElementById("relogio").innerText = 
+                `${formatar(dias)}:${formatar(horas)}:${formatar(minutos)}:${formatar(segundos)}`;
+        }
+
+        // Atualiza a cada 1 segundo
+        setInterval(atualizarContador, 1000);
+        atualizarContador(); // Inicia imediatamente
+    </script>
+</body>
+</html>
